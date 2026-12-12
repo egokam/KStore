@@ -139,6 +139,21 @@ class CacheAndSchemaTests(unittest.TestCase):
             changed = dict(identity, size=43)
             self.assertIsNone(cache.get(changed))
 
+    def test_cache_misses_when_cached_icon_is_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            cache = build_source.MetadataCache(Path(temp_dir))
+            identity = {"repository_id": 1, "release_id": 2, "asset_id": 3, "size": 42}
+            cached = cache.put(
+                identity,
+                {"bundle_identifier": "com.example.app", "version": "1.0"},
+                build_source.fallback_icon("A"),
+            )
+            icon_path = Path(cached["cached_icon"])
+            self.assertTrue(icon_path.is_file())
+            icon_path.unlink()
+
+            self.assertIsNone(cache.get(identity))
+
     def test_generated_shape_matches_official_schema(self) -> None:
         source = {
             "name": "KStore",
