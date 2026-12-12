@@ -41,6 +41,24 @@ class RepositoryConfigTests(unittest.TestCase):
                 build_source.load_config(config)
 
 
+class ReleasePaginationTests(unittest.TestCase):
+    def test_fetch_all_releases_reads_every_page(self) -> None:
+        first_page = [{"id": release_id} for release_id in range(100)]
+        second_page = [{"id": 100}]
+        endpoint = "https://api.github.com/repos/owner/repo/releases?per_page=100&page="
+        with (
+            patch.object(build_source, "request_json", side_effect=[first_page, second_page]) as request_json,
+            patch.object(build_source.time, "sleep") as sleep,
+        ):
+            releases = build_source.fetch_all_releases("owner/repo", None)
+
+        self.assertEqual(releases, first_page + second_page)
+        self.assertEqual(request_json.call_count, 2)
+        self.assertEqual(request_json.call_args_list[0].args, (endpoint + "1", None))
+        self.assertEqual(request_json.call_args_list[1].args, (endpoint + "2", None))
+        sleep.assert_called_once_with(0.15)
+
+
 class IPAInspectionTests(unittest.TestCase):
     def _write_ipa(self, path: Path, *, unsafe_path: bool = False) -> None:
         info = {
