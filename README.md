@@ -1,7 +1,7 @@
 # KStore
 
 KStore builds and publishes a SideStore source from public GitHub repositories. The only per-app configuration is the repository URL in [`repositories.json`](repositories.json).
-
+## New Badge
 ## What KStore discovers
 
 For each repository, KStore uses GitHub's Releases API, with full pagination, to find every published release. It includes prereleases, ignores drafts, and inspects IPA assets directly without executing them. From `Payload/*.app/Info.plist`, it reads the actual bundle identifier, display name, short version, build version, device families, and declared app icon files. If the IPA icon is unavailable, it looks for a conventional PNG app icon in the repository. It never infers a bundle identifier from a repository name or release tag.
